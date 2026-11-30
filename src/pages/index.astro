@@ -1,0 +1,341 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import products from '../data/products.json';
+import sites from '../data/sites.json';
+import { profile, experience, quote, sectionNames } from '../data/profile';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = (p: string) => `${base}/media/${p}`;
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const first = products[0];
+
+const sections = [...new Set(products.map((p) => p.section))].map((name) => {
+  const items = products.filter((p) => p.section === name);
+  const total = items.reduce((a, p) => a + p.seconds, 0);
+  return { name, label: sectionNames[name] ?? name, items, total };
+});
+
+const tunerData = products.map((p) => ({
+  ch: p.channel, slug: p.slug, name: p.name, tagline: p.tagline, blurb: p.blurb, stack: p.stack,
+  link: p.link, video: m(`video/${p.slug}.mp4`), poster: m(`poster/${p.slug}.jpg`), url: `${base}/work/${p.slug}/`,
+}));
+---
+<Base title="Ehtesham Ali · Full-stack developer and product lead" description="23 products I designed and built end to end, each with a real demo: ERPs, payroll, property management, dispatch, compliance, SEO and AI tools, plus 50+ client websites.">
+  <section class="tuner wrap" aria-label="Now playing">
+    <div class="screen" data-screen>
+      <div class="screen__frame">
+        <video data-video src={m(`video/${first.slug}.mp4`)} poster={m(`poster/${first.slug}.jpg`)} muted playsinline autoplay preload="auto" aria-label={`${first.name} demo video`}></video>
+        <div class="osd num" data-osd aria-hidden="true"><span>CH</span><b data-osd-ch>{first.channel}</b></div>
+        <button class="screen__sound" type="button" data-sound aria-pressed="false">Sound off</button>
+      </div>
+      <div class="now">
+        <div class="now__head">
+          <span class="now__ch num" data-ch>{first.channel}</span>
+          <div>
+            <h1 class="now__name" data-name>{first.name}</h1>
+            <p class="now__tag" data-tag>{first.tagline}</p>
+          </div>
+        </div>
+        <p class="now__blurb" data-blurb>{first.blurb}</p>
+        <div class="now__foot">
+          <span class="now__stack" data-stack>{first.stack}</span>
+          <div class="now__act">
+            <a class="btn btn--signal" data-url href={`${base}/work/${first.slug}/`}>Case study<Icon name="right" /></a>
+            <a class="btn" data-link href={first.link ?? '#'} rel="noopener" hidden={!first.link}>Live<Icon name="arrow" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="guide" aria-label="Channel guide">
+      <div class="guide__head">
+        <h2 class="guide__title">23 products, one demo each</h2>
+        <p class="guide__hint">Pick a channel. <span class="hide-touch">Arrow keys surf.</span></p>
+      </div>
+      <ol class="guide__list" data-guide>
+        {products.map((p, i) => (
+          <li>
+            <button type="button" class="row" data-i={i} aria-current={i === 0 ? 'true' : undefined}>
+              <span class="row__ch num">{p.channel}</span>
+              <span class="row__txt">
+                <span class="row__name">{p.name}</span>
+                <span class="row__blurb">{p.tagline}</span>
+              </span>
+              <span class="row__time num">{mmss(p.seconds)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  </section>
+
+  <section class="intro wrap" aria-label="About">
+    <p class="intro__lede">I design and build whole products, from the first screen to the server they run on. Payroll, ERPs, property and field-service software, compliance tools, SEO and AI agents, and 50+ client websites. Nine years in, currently leading product delivery at Allure Digital.</p>
+  </section>
+
+  <section class="sched" id="guide" aria-labelledby="sched-title">
+    <div class="wrap sched__top">
+      <h2 id="sched-title">The full schedule</h2>
+      <p class="sched__note">Block width is the demo's real run time. Every block opens a case study.</p>
+    </div>
+    {sections.map((s) => (
+      <div class="lane">
+        <div class="lane__band"><div class="wrap lane__head">
+          <h3>{s.label}</h3>
+          <span class="num">{s.items.length} {s.items.length === 1 ? "product" : "products"} · {mmss(s.total)} of demos</span>
+        </div></div>
+        <div class="lane__scroll" tabindex="0" aria-label={`${s.label} schedule`}>
+          <div class="ruler num" aria-hidden="true">
+            {Array.from({ length: Math.ceil(s.total / 30) + 1 }, (_, k) => <span style={`left: calc(${k * 30} * var(--sec))`}>{mmss(k * 30)}</span>)}
+          </div>
+          <ul class="lane__row">
+            {s.items.map((p) => (
+              <li style={`--w: ${p.seconds}`}>
+                <a class="prog" href={`${base}/work/${p.slug}/`}>
+                  <img src={m(`still/${p.slug}-1.jpg`)} alt="" loading="lazy" width="1920" height="1080" />
+                  <span class="prog__meta">
+                    <span class="prog__name"><span class="prog__ch num">{p.channel}</span>{p.name}</span>
+                    <span class="prog__stack">{p.stack}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="sites wrap" aria-labelledby="sites-title">
+    <div class="sites__head">
+      <h2 id="sites-title">Client websites</h2>
+      <p>50+ production websites and 400+ local service pages, mostly WordPress with custom themes, Elementor and Bricks. A few of them:</p>
+    </div>
+    <div class="sites__reel">
+      <video src={m('video/websites-showreel.mp4')} poster={m('poster/websites-showreel.jpg')} muted playsinline loop preload="none" controls aria-label="Website showreel"></video>
+    </div>
+    <ul class="sites__grid">
+      {sites.map((s) => (
+        <li>
+          <a class="site" href={s.url} rel="noopener">
+            <img src={m(`site/${s.file}`)} alt={`${s.name} home page`} loading="lazy" width="1280" height="800" />
+            <span class="site__name">{s.name}<Icon name="arrow" /></span>
+            <span class="site__role">{s.role}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="about wrap" aria-labelledby="about-title">
+    <div class="about__main">
+      <h2 id="about-title">Work with me</h2>
+      <p>Clients work with me directly: I scope it, design it, build it, deploy it and stay on for support. Teams hire me to lead that same work across products and people.</p>
+      <blockquote class="quote">
+        <p>“{quote.text}”</p>
+        <footer>{quote.who}</footer>
+      </blockquote>
+      <div class="about__cta">
+        <a class="btn btn--signal" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
+        <a class="btn" href={profile.whatsapp} rel="noopener"><Icon name="chat" />WhatsApp</a>
+        <a class="btn" href={profile.upwork} rel="noopener"><Icon name="briefcase" />Hire on Upwork</a>
+        <a class="btn" href={profile.linkedin} rel="noopener"><Icon name="linkedin" />LinkedIn</a>
+      </div>
+    </div>
+    <ol class="cv">
+      {experience.map((e) => (
+        <li>
+          <span class="cv__when num">{e.when}</span>
+          <span class="cv__where">{e.where}</span>
+          <p>{e.what}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <script is:inline type="application/json" id="tuner-data" set:html={JSON.stringify(tunerData)}></script>
+</Base>
+
+<script>
+  type Ch = { ch: string; slug: string; name: string; tagline: string; blurb: string; stack: string; link: string | null; video: string; poster: string; url: string };
+  const data: Ch[] = JSON.parse(document.getElementById('tuner-data')!.textContent || '[]');
+  const $ = <T extends Element>(s: string) => document.querySelector(s) as T;
+  const video = $<HTMLVideoElement>('[data-video]');
+  const screen = $<HTMLElement>('[data-screen]');
+  const rows = [...document.querySelectorAll<HTMLButtonElement>('[data-guide] .row')];
+  const sound = $<HTMLButtonElement>('[data-sound]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0;
+  let osdTimer = 0;
+
+  function tune(i: number, focus = false) {
+    cur = (i + data.length) % data.length;
+    const c = data[cur];
+    screen.classList.remove('is-tuning');
+    void screen.offsetWidth;
+    if (!reduce) screen.classList.add('is-tuning');
+    video.poster = c.poster;
+    video.src = c.video;
+    video.setAttribute('aria-label', `${c.name} demo video`);
+    video.play().catch(() => {});
+    $('[data-ch]').textContent = c.ch;
+    $('[data-osd-ch]').textContent = c.ch;
+    $('[data-name]').textContent = c.name;
+    $('[data-tag]').textContent = c.tagline;
+    $('[data-blurb]').textContent = c.blurb;
+    $('[data-stack]').textContent = c.stack;
+    $<HTMLAnchorElement>('[data-url]').href = c.url;
+    const live = $<HTMLAnchorElement>('[data-link]');
+    live.hidden = !c.link;
+    if (c.link) live.href = c.link;
+    rows.forEach((r, k) => (k === cur ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current')));
+    rows[cur].scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    if (focus) rows[cur].focus({ preventScroll: true });
+    screen.classList.add('show-osd');
+    clearTimeout(osdTimer);
+    osdTimer = window.setTimeout(() => screen.classList.remove('show-osd'), 1400);
+    history.replaceState(null, '', `#ch-${c.ch}`);
+  }
+
+  rows.forEach((r, k) => r.addEventListener('click', () => tune(k)));
+  $('[data-guide]').addEventListener('keydown', (e) => {
+    const ev = e as KeyboardEvent;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); tune(cur + 1, true); }
+    if (ev.key === 'ArrowUp') { ev.preventDefault(); tune(cur - 1, true); }
+  });
+  video.addEventListener('ended', () => tune(cur + 1));
+  sound.addEventListener('click', () => {
+    video.muted = !video.muted;
+    sound.setAttribute('aria-pressed', String(!video.muted));
+    sound.textContent = video.muted ? 'Sound off' : 'Sound on';
+  });
+  const fromHash = location.hash.match(/^#ch-(\d{2})$/);
+  if (fromHash) { const k = data.findIndex((c) => c.ch === fromHash[1]); if (k > 0) tune(k); }
+  if (reduce) { video.removeAttribute('autoplay'); video.pause(); video.controls = true; }
+</script>
+
+<style>
+  .tuner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 20px; padding-top: 24px; }
+
+  .screen { background: var(--navy); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .screen__frame { position: relative; aspect-ratio: 16 / 9; background: #0a0f1b; }
+  .screen__frame video { width: 100%; height: 100%; object-fit: cover; }
+  .screen.is-tuning video { animation: retune 0.42s var(--ease); }
+  @keyframes retune {
+    0% { opacity: 0; transform: scaleY(0.015); filter: brightness(3); }
+    45% { opacity: 1; transform: scaleY(1); filter: brightness(1.4); }
+    100% { filter: brightness(1); }
+  }
+  .osd { position: absolute; top: 16px; right: 18px; display: flex; align-items: baseline; gap: 6px; padding: 6px 12px 8px; border-radius: 6px; background: rgba(10, 15, 27, 0.82); color: var(--signal); opacity: 0; transform: translateY(-6px); transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
+  .osd span { font-size: 0.85rem; font-weight: 700; font-variation-settings: var(--condensed); letter-spacing: 0.1em; }
+  .osd b { font-size: 2.4rem; line-height: 1; font-weight: 800; font-variation-settings: var(--wide); }
+  .screen.show-osd .osd { opacity: 1; transform: none; }
+  .screen__sound { position: absolute; left: 14px; bottom: 14px; padding: 7px 11px; border-radius: 6px; border: 1px solid var(--rule-strong); background: rgba(10, 15, 27, 0.82); color: var(--text); font: 600 0.75rem/1 var(--font); font-variation-settings: var(--condensed); letter-spacing: 0.08em; text-transform: uppercase; }
+  .screen__sound[aria-pressed='true'] { color: var(--signal-ink); background: var(--signal); border-color: var(--signal); }
+
+  .now { padding: 22px 24px 24px; display: grid; gap: 14px; }
+  .now__head { display: flex; gap: 18px; align-items: flex-start; }
+  .now__ch { flex: none; display: grid; place-items: center; min-width: 64px; height: 64px; border-radius: 8px; background: var(--signal); color: var(--signal-ink); font-size: 1.9rem; font-weight: 800; font-variation-settings: var(--wide); }
+  .now__name { font-size: clamp(1.9rem, 3.4vw, 3rem); font-weight: 800; font-variation-settings: var(--wide); letter-spacing: -0.025em; }
+  .now__tag { color: var(--blue-4); font-size: 1.05rem; margin-top: 6px; }
+  .now__blurb { color: var(--text); max-width: 62ch; font-size: 1.02rem; }
+  .now__foot { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .now__stack { color: var(--muted); font-size: 0.92rem; font-variation-settings: var(--condensed); letter-spacing: 0.02em; }
+  .now__act { display: flex; gap: 8px; }
+  .now__act :global(svg) { width: 16px; height: 16px; }
+
+  .guide { display: flex; flex-direction: column; background: var(--navy); border: 1px solid var(--rule); border-radius: 10px; height: 0; min-height: 100%; }
+  .guide__head { padding: 18px 18px 14px; background: var(--field); border-radius: 9px 9px 0 0; }
+  .guide__title { font-size: 1.15rem; font-weight: 800; font-variation-settings: var(--wide); }
+  .guide__hint { color: var(--on-field); font-size: 0.88rem; margin-top: 4px; }
+  .guide__list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+  .row { width: 100%; display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; padding: 10px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; text-align: left; transition: background 0.15s var(--ease); }
+  .row + .row, li + li .row { border-top: 0; }
+  .guide__list li + li { border-top: 1px solid var(--rule); }
+  .row:hover { background: var(--panel); }
+  .row__ch { font-weight: 800; font-size: 1.05rem; color: var(--blue-4); font-variation-settings: var(--wide); }
+  .row__txt { display: grid; min-width: 0; }
+  .row__name { font-weight: 700; color: var(--paper); font-variation-settings: 'wdth' 100; }
+  .row__blurb { color: var(--muted); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row__time { color: var(--muted); font-size: 0.85rem; }
+  .row[aria-current='true'] { background: var(--field); }
+  .row[aria-current='true'] .row__blurb, .row[aria-current='true'] .row__name { color: var(--paper); }
+  .row[aria-current='true'] .row__ch { color: var(--signal-ink); background: var(--signal); border-radius: 4px; text-align: center; padding: 3px 0; }
+  .row[aria-current='true'] .row__time { color: var(--signal); }
+
+  .intro { padding-block: 72px 24px; }
+  .intro__lede { font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1.3; font-weight: 500; color: var(--paper); max-width: 34ch; letter-spacing: -0.01em; font-variation-settings: 'wdth' 104; }
+
+  .sched { padding-top: 56px; --sec: 13px; }
+  .sched__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 32px; margin-bottom: 28px; }
+  .sched__top h2, .sites__head h2, .about h2 { font-size: clamp(1.8rem, 3.6vw, 2.9rem); font-weight: 800; font-variation-settings: var(--wide); letter-spacing: -0.025em; }
+  .sched__note { color: var(--muted); max-width: 46ch; }
+  .lane { padding-bottom: 34px; }
+  .lane__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+  .lane__band { background: var(--field); padding-block: 14px; margin-bottom: 14px; }
+  .lane__band .lane__head { margin-bottom: 0; }
+  .lane__band .lane__head span { color: var(--on-field); }
+  .lane__head h3 { font-size: 1.25rem; font-weight: 800; font-variation-settings: var(--wide); }
+  .lane__head span { color: var(--muted); font-size: 0.9rem; }
+  .lane__scroll { position: relative; overflow-x: auto; padding: 0 var(--gutter) 14px max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); scrollbar-width: thin; }
+  .ruler { position: relative; height: 22px; width: max-content; min-width: 100%; border-bottom: 1px solid var(--rule-strong); margin-bottom: 10px; }
+  .ruler span { position: absolute; top: 0; font-size: 0.75rem; color: var(--blue-3); padding-left: 6px; border-left: 1px solid var(--rule-strong); height: 22px; }
+  .lane__row { list-style: none; margin: 0; padding: 0; display: flex; gap: 0; width: max-content; }
+  .lane__row li { width: calc(var(--w) * var(--sec)); flex: none; padding-right: 6px; }
+  .prog { display: grid; gap: 10px; height: 100%; padding: 8px; border-radius: 8px; background: var(--navy); border: 1px solid var(--rule); text-decoration: none; transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.3s var(--ease); }
+  .prog img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
+  .prog:hover { border-color: var(--signal); background: var(--panel); }
+  .prog:hover .prog__ch { color: var(--signal); }
+  .prog__meta { display: grid; gap: 3px; padding: 0 4px 4px; }
+  .prog__ch { color: var(--blue-4); margin-right: 8px; }
+  .prog__name { font-weight: 800; color: var(--paper); font-variation-settings: 'wdth' 100; line-height: 1.2; }
+  .prog__stack { color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+
+  .sites { padding-top: 96px; }
+  .sites__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 48px; align-items: end; margin-bottom: 28px; }
+  .sites__head p { color: var(--muted); max-width: 56ch; }
+  .sites__reel video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--rule); background: #0a0f1b; }
+  .sites__grid { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px 20px; }
+  .site { display: grid; gap: 6px; text-decoration: none; }
+  .site img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--rule); margin-bottom: 6px; transition: border-color 0.2s var(--ease); }
+  .site:hover img { border-color: var(--signal); }
+  .site__name { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--paper); }
+  .site__name :global(svg) { width: 15px; height: 15px; color: var(--blue-3); }
+  .site:hover .site__name :global(svg) { color: var(--signal); }
+  .site__role { color: var(--muted); font-size: 0.88rem; }
+
+  .about { padding-top: 112px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px 64px; }
+  .about__main { display: grid; gap: 20px; align-content: start; }
+  .about__main > p { color: var(--text); font-size: 1.1rem; max-width: 52ch; }
+  .quote { margin: 8px 0 0; padding: 22px 24px; background: var(--navy); border: 1px solid var(--rule); border-radius: 10px; }
+  .quote p { color: var(--paper); font-size: 1.12rem; line-height: 1.45; }
+  .quote footer { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
+  .about__cta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cv { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+  .cv li { padding: 20px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 150px 1fr; gap: 4px 18px; }
+  .cv li:last-child { border-bottom: 1px solid var(--rule); }
+  .cv__when { color: var(--blue-4); font-size: 0.9rem; }
+  .cv__where { color: var(--paper); font-weight: 800; font-variation-settings: var(--wide); }
+  .cv p { grid-column: 2; color: var(--muted); font-size: 0.95rem; }
+
+  @media (hover: none) { .hide-touch { display: none; } }
+  @media (max-width: 1060px) {
+    .tuner { grid-template-columns: 1fr; }
+    .guide { height: auto; min-height: 0; max-height: 460px; }
+    .about { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .tuner { padding-top: 12px; padding-inline: 0; }
+    .screen, .guide { border-radius: 0; border-inline: 0; }
+    .now { padding: 18px 16px 20px; }
+    .now__ch { min-width: 50px; height: 50px; font-size: 1.5rem; }
+    .now__foot { flex-direction: column; align-items: stretch; }
+    .now__act .btn { flex: 1; justify-content: center; }
+    .sched { --sec: 10px; }
+    .lane__head { flex-direction: column; gap: 2px; }
+    .sites__head { grid-template-columns: 1fr; }
+    .cv li { grid-template-columns: 1fr; }
+    .cv p { grid-column: 1; }
+  }
+</style>

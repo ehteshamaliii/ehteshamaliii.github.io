@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import products from '../../data/products.json';
+import { profile, sectionNames } from '../../data/profile';
+
+export function getStaticPaths() {
+  return products.map((p, i) => ({ params: { slug: p.slug }, props: { i } }));
+}
+const { i } = Astro.props as { i: number };
+const p = products[i];
+const prev = products[(i - 1 + products.length) % products.length];
+const next = products[(i + 1) % products.length];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = (x: string) => `${base}/media/${x}`;
+const host = p.link ? new URL(p.link).host.replace(/^www\./, '') + new URL(p.link).pathname.replace(/\/$/, '') : '';
+---
+<Base title={`${p.name}: ${p.tagline} · Ehtesham Ali`} description={p.intro} image={`/media/cover/${p.slug}.jpg`}>
+  <article class="cs">
+    <div class="wrap cs__top">
+      <a class="back" href={`${base}/#ch-${p.channel}`}><Icon name="left" />All channels</a>
+      <div class="cs__title">
+        <span class="cs__ch num" aria-label={`Channel ${p.channel}`}>{p.channel}</span>
+        <div>
+          <h1>{p.name}</h1>
+          <p class="cs__tag">{p.tagline}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <video class="cs__video" src={m(`video/${p.slug}.mp4`)} poster={m(`poster/${p.slug}.jpg`)} controls muted playsinline preload="metadata" aria-label={`${p.name} demo video`}></video>
+    </div>
+
+    <div class="wrap cs__body">
+      <div class="cs__text">
+        <p class="cs__intro">{p.intro}</p>
+        <h2>What it does</h2>
+        <ul class="cs__points">
+          {p.points.map((t) => <li>{t}</li>)}
+        </ul>
+        {p.outro && <p class="cs__outro">{p.outro}</p>}
+      </div>
+      <dl class="meta">
+        <div><dt>My role</dt><dd>{p.role}</dd></div>
+        <div><dt>Stack</dt><dd>{p.stack}</dd></div>
+        <div><dt>Group</dt><dd>{sectionNames[p.section] ?? p.section}</dd></div>
+        <div><dt>Skills</dt><dd class="meta__chips">{p.skills.map((s) => <span class="chip">{s}</span>)}</dd></div>
+        {p.link && (<div><dt>{p.link.includes('github.com') ? 'Code' : 'Live'}</dt><dd><a href={p.link} rel="noopener" class="meta__link">{host}<Icon name="arrow" /></a></dd></div>)}
+      </dl>
+    </div>
+
+    <div class="wrap">
+      <h2 class="cs__h">Screens</h2>
+      <ul class="stills">
+        {p.stills.map((s, k) => (
+          <li class={k === 0 ? 'is-wide' : ''}><img src={m(`still/${s}`)} alt={`${p.name} screen ${k + 1}`} loading="lazy" width="1920" height="1080" /></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="wrap cta">
+      <p>Need something like {p.name} built?</p>
+      <div class="cta__btns">
+        <a class="btn btn--signal" href={`mailto:${profile.email}?subject=${encodeURIComponent('Project like ' + p.name)}`}><Icon name="mail" />Email me</a>
+        <a class="btn" href={profile.whatsapp} rel="noopener"><Icon name="chat" />WhatsApp</a>
+        <a class="btn" href={profile.upwork} rel="noopener"><Icon name="briefcase" />Upwork</a>
+      </div>
+    </div>
+
+    <nav class="wrap pager" aria-label="Other channels">
+      <a href={`${base}/work/${prev.slug}/`} class="pager__a"><span>Previous channel</span><b><Icon name="left" /><i class="num">{prev.channel}</i>{prev.name}</b></a>
+      <a href={`${base}/work/${next.slug}/`} class="pager__a pager__a--next"><span>Next channel</span><b><i class="num">{next.channel}</i>{next.name}<Icon name="right" /></b></a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .cs__top { padding-top: 28px; display: grid; gap: 22px; }
+  .back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; width: max-content; }
+  .back:hover { color: var(--signal); }
+  .back :global(svg) { width: 16px; height: 16px; }
+  .cs__title { display: flex; gap: 20px; align-items: flex-start; }
+  .cs__ch { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 8px; background: var(--signal); color: var(--signal-ink); font-size: 2.2rem; font-weight: 800; font-variation-settings: var(--wide); }
+  h1 { font-size: clamp(2.2rem, 5vw, 4.4rem); font-weight: 800; font-variation-settings: var(--wide); letter-spacing: -0.03em; }
+  .cs__tag { color: var(--blue-4); font-size: clamp(1.05rem, 1.6vw, 1.3rem); margin-top: 8px; }
+  .cs__video { width: 100%; aspect-ratio: 16 / 9; margin-top: 32px; border-radius: 10px; border: 1px solid var(--rule); background: #0a0f1b; }
+
+  .cs__body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 40px 64px; padding-top: 48px; }
+  .cs__intro { font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.45; color: var(--paper); max-width: 60ch; }
+  .cs__text h2, .cs__h { font-size: 1.35rem; font-weight: 800; font-variation-settings: var(--wide); margin: 40px 0 14px; }
+  .cs__points { list-style: none; margin: 0; padding: 0; max-width: 64ch; }
+  .cs__points li { padding: 14px 0 14px 30px; border-top: 1px solid var(--rule); position: relative; }
+  .cs__points li::before { content: ''; position: absolute; left: 4px; top: 1.35em; width: 12px; height: 2px; background: var(--signal); }
+  .cs__outro { margin-top: 20px; color: var(--muted); }
+
+  .meta { margin: 0; display: grid; align-content: start; align-self: start; background: var(--field); border-radius: 10px; padding: 6px 20px; }
+  .meta > div { padding: 14px 0; display: grid; gap: 6px; }
+  .meta > div + div { border-top: 1px solid rgba(228, 235, 245, 0.22); }
+  .meta :global(.chip) { background: var(--navy); border-color: var(--navy); color: var(--text); }
+  dt { font: 600 0.78rem/1 var(--font); font-variation-settings: var(--condensed); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-field); }
+  dd { color: var(--paper); }
+  dd { margin: 0; color: var(--text); }
+  .meta__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meta__link { display: inline-flex; align-items: center; gap: 6px; color: var(--paper); font-weight: 700; }
+  .meta__link :global(svg) { width: 15px; height: 15px; }
+
+  .stills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stills .is-wide { grid-column: 1 / -1; }
+  .stills img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+
+  .cta { margin-top: 72px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding-block: 28px; border-block: 1px solid var(--rule); }
+  .cta p { font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 800; font-variation-settings: var(--wide); color: var(--paper); letter-spacing: -0.02em; }
+  .cta__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .pager__a { display: grid; gap: 4px; padding: 18px 20px; border-radius: 10px; background: var(--navy); border: 1px solid var(--rule); text-decoration: none; transition: border-color 0.2s var(--ease); }
+  .pager__a:hover { border-color: var(--signal); }
+  .pager__a span { color: var(--muted); font-size: 0.9rem; }
+  .pager__a i { font-style: normal; color: var(--blue-4); margin-right: 4px; }
+  .pager__a b { display: flex; align-items: center; gap: 6px; color: var(--paper); font-size: 1.15rem; font-variation-settings: var(--wide); }
+  .pager__a :global(svg) { width: 18px; height: 18px; }
+  .pager__a--next { text-align: right; justify-items: end; }
+
+  @media (max-width: 900px) { .cs__body { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .cs__ch { width: 56px; height: 56px; font-size: 1.6rem; }
+    .stills { grid-template-columns: 1fr; }
+    .pager { grid-template-columns: 1fr; }
+    .pager__a--next { text-align: left; justify-items: start; }
+    .cta__btns .btn { flex: 1; justify-content: center; }
+  }
+</style>

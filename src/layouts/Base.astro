@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+
+interface Props { title: string; description: string; image?: string }
+const { title, description, image = '/media/cover/1001toolbox.jpg' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(base + image, Astro.site);
+const isHome = Astro.url.pathname === base + '/' || Astro.url.pathname === '/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#141d31" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="bar__in wrap">
+        <a class="who" href={`${base}/`} aria-label="Ehtesham Ali, home">
+          <span class="who__name">{profile.name}</span>
+          <span class="who__role">{profile.role}</span>
+        </a>
+        <div class="clock num" aria-label="Local time in Islamabad">
+          <Icon name="pin" />
+          <span>Islamabad</span>
+          <time data-clock>--:--</time>
+        </div>
+        <nav class="contact" aria-label="Contact">
+          <a class="btn btn--signal" href={`mailto:${profile.email}`}><Icon name="mail" />Email</a>
+          <a class="btn" href={profile.whatsapp} rel="noopener"><Icon name="chat" />WhatsApp</a>
+          <a class="btn" href={profile.upwork} rel="noopener"><Icon name="briefcase" />Upwork</a>
+          <a class="btn" href={profile.linkedin} rel="noopener"><Icon name="linkedin" />LinkedIn</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap foot__in">
+        <p>{profile.name} · {profile.place}</p>
+        <p class="foot__links">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={`tel:${profile.phone.replace(/\s/g, '')}`} class="num">{profile.phone}</a>
+          <a href={profile.github} rel="noopener">GitHub</a>
+          <a href={profile.behance} rel="noopener">Behance</a>
+          {!isHome && <a href={`${base}/#guide`}>All channels</a>}
+        </p>
+      </div>
+    </footer>
+    <script>
+      const el = document.querySelector('[data-clock]');
+      const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' });
+      const tick = () => { if (el) el.textContent = fmt.format(new Date()); };
+      tick();
+      setInterval(tick, 20000);
+    </script>
+  </body>
+</html>
+
+<style>
+  .bar { position: sticky; top: 0; z-index: 20; background: var(--navy); border-bottom: 1px solid var(--rule); }
+  .bar__in { display: flex; align-items: center; gap: 20px; min-height: 68px; }
+  .who { display: flex; flex-direction: column; text-decoration: none; margin-right: auto; }
+  .who__name { font-weight: 800; font-variation-settings: var(--wide); font-size: 1.15rem; letter-spacing: -0.01em; color: var(--paper); line-height: 1.1; }
+  .who__role { color: var(--muted); font-size: 0.82rem; font-variation-settings: var(--condensed); letter-spacing: 0.02em; }
+  .clock { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; font-variation-settings: var(--condensed); letter-spacing: 0.04em; text-transform: uppercase; }
+  .clock :global(svg) { width: 15px; height: 15px; }
+  .clock time { color: var(--signal); font-weight: 700; font-size: 1rem; }
+  .contact { display: flex; gap: 8px; flex-wrap: wrap; }
+  .foot { border-top: 1px solid var(--rule); background: var(--navy); margin-top: 96px; }
+  .foot__in { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding-block: 28px; color: var(--muted); font-size: 0.92rem; }
+  .foot__links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  @media (max-width: 1000px) { .clock { display: none; } }
+  @media (max-width: 760px) {
+    .bar { position: static; }
+    .bar__in { flex-direction: column; align-items: stretch; gap: 12px; padding-block: 14px; }
+    .contact { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .contact .btn { justify-content: center; padding: 0 8px; font-size: 0.8rem; }
+    .contact .btn :global(svg) { display: none; }
+  }
+</style>
